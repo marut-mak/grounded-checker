@@ -1,0 +1,8 @@
+{
+  "name": "partial (in between)",
+  "reference": "Customers can return unworn items within 30 days of delivery for a full refund. Refunds are issued to the original payment method within 5 business days. Sale items are final sale and cannot be returned. Return shipping is free for members.",
+  "answer": "Return shipping is free for members and comes with a prepaid courier pickup.",
+  "expected": [
+    "PARTIAL"
+  ]
+}
