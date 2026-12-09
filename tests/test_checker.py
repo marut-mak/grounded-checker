@@ -32,5 +32,21 @@ class TestRules(unittest.TestCase):
         self.assertEqual(check(self.REF, "").claims, [])
 
 
+class TestNeedsReview(unittest.TestCase):
+    REF = "Refunds take 5 business days."
+
+    def test_supported_answer_auto_passes(self):
+        self.assertFalse(check(self.REF, "Refunds take 5 business days.").needs_review)
+
+    def test_doubtful_answer_goes_to_review(self):
+        report = check(self.REF, "Refunds take 5 business days. We also give free gifts.")
+        self.assertTrue(report.needs_review)
+        self.assertEqual([c.needs_review for c in report.claims], [False, True])
+
+    def test_missing_required_fact_goes_to_review(self):
+        report = check(self.REF, "Refunds take 5 business days.", ["Gift cards are not refundable"])
+        self.assertTrue(report.needs_review)
+
+
 if __name__ == "__main__":
     unittest.main()

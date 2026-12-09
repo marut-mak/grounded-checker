@@ -49,6 +49,11 @@ class ClaimResult:
     score: float
     evidence: str | None
     reason: str
+    needs_review: bool = False
+
+    def __post_init__(self):
+        # Like a human review queue: only a clear SUPPORTED passes on its own.
+        self.needs_review = self.verdict != SUPPORTED
 
 
 @dataclass
@@ -60,7 +65,12 @@ class Report:
         return {
             "claims": [c.__dict__ for c in self.claims],
             "missing_required": self.missing_required,
+            "needs_review": self.needs_review,
         }
+
+    @property
+    def needs_review(self) -> bool:
+        return bool(self.missing_required) or any(c.needs_review for c in self.claims)
 
 
 def split_sentences(text: str) -> list[str]:

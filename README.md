@@ -9,6 +9,8 @@ A small checker that takes a **reference document** and an **AI answer**, splits
 | CONTRADICTED | Same topic as a reference sentence, but a number changed or a "not" was added/dropped |
 | UNSUPPORTED | The reference doesn't back it |
 
+Every claim and every report also gets a `needs_review` flag: only a clear SUPPORTED passes on its own; everything else goes to a person.
+
 It can also flag **required facts the answer left out** (`required_facts` in a case file).
 
 No dependencies, no API keys. Python 3.9+.
@@ -34,6 +36,7 @@ All use the same returns policy as the reference.
 - `contradicts.json` - 60 days instead of 30; says sale items can be returned
 - `off_topic.json` - talks about headquarters
 - `missing_fact.json` - correct, but leaves out "sale items are final sale"
+- `assure.json` - reference written from the public frty2 Assure page; includes two trick claims (see below)
 
 Each case holds its expected verdicts, and `tests/test_checker.py` checks them all.
 
@@ -51,8 +54,22 @@ Each case holds its expected verdicts, and `tests/test_checker.py` checks them a
 - **Claims spread over two sentences** of the reference are compared to one sentence at a time.
 - **Negation is a word check**: "only non-sale items" vs "sale items cannot be returned" can confuse it; double negatives too.
 - **One sentence = one claim**: "free shipping and a lifetime warranty" is one PARTIAL instead of one SUPPORTED + one UNSUPPORTED.
-- Thresholds are hand-picked on six cases.
+- **Wording, not meaning, in the Assure case**: "must install an app" vs "nothing to install" and "photos are kept in the United States" (photos are in Mumbai; only the AI voice is in the US) both come out PARTIAL instead of CONTRADICTED. The test records what the checker does today, and `known_misses` in `cases/assure.json` says what it should do. Both still get `needs_review`, so neither would pass silently.
+- Thresholds are hand-picked on seven cases.
 
 ## One thing I'd change
 
 Swap word overlap for an NLI model (entailment / contradiction / neutral) run locally, keeping the number and negation checks as hard guards on top, and split compound sentences into atomic claims before checking. Then grow the case set with real support-bot answers and tune thresholds against it.
+
+## Idea for frty2: the same rule for Assure
+
+Assure's public page says only what the camera showed counts as evidence, and what the AI says or the person claims counts for nothing. Anything doubtful goes to a human reviewer. This checker applies that rule to text: a claim counts only if the reference shows it, and anything not clearly supported is flagged with `needs_review`.
+
+Where I'd use it (my proposal, not how Assure works today):
+
+- **Check the AI's words on the call.** Before the AI tells someone on site "your certificate passes" or explains a rule, check the sentence against the customer's rule list. If it isn't supported, the AI doesn't say it, and the call is flagged.
+- **Check the report against the evidence.** Every line in the per-call PDF should trace back to a frozen frame's result or a form answer. A line that doesn't is held for the reviewer, with the evidence it was checked against.
+- **Same queue, more evidence.** The reviewer sees the claim, its verdict and the closest reference sentence, the same way they already see the photo and the short clip.
+- **For Academy and WAWM**: run the tutor's or assistant's answer against the course or policy text before it is sent.
+
+The Assure case shows where this would need more than word overlap. Facts that sit next to each other (photos in Mumbai, voice in the US) are the easiest for a model to mix up and the hardest for a word-overlap check to catch, which is why I'd add an entailment model for production and keep the human review step.

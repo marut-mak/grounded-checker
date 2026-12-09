@@ -18,6 +18,8 @@ def print_report(name, report):
         print(f"    score={c.score:.2f}  {c.reason}")
     for fact in report.missing_required:
         print(f"[MISSING     ] {fact}")
+    status = "SEND TO HUMAN REVIEW" if report.needs_review else "AUTO-PASS"
+    print(f"--> {status}")
 
 
 def run_case(path):

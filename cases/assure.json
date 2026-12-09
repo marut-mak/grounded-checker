@@ -1,0 +1,17 @@
+{
+  "name": "frty2 Assure (reference written from the public Assure page)",
+  "reference": "Assure is an AI inspector that works over a video call. The person on site opens a link in their phone browser, with nothing to install. Before the call starts, the phone location is checked against the place on record, by default within 50 metres. The AI speaks one of 15 languages, with captions. Only what the camera showed is evidence; what the AI says and what the person claims count for nothing. Anything that fails, looks like trickery or is unclear goes to a human reviewer with its photo and a short clip. Photos are kept on Google Cloud in Mumbai, India. The AI voice runs on a model hosted in the United States. It works from about 0.3 Mbps upload. An average call takes about 6 minutes.",
+  "answer": "The AI speaks 15 languages, with captions. An average call takes about 10 minutes. The person must install an app before the call. Photos are kept in the United States. Unclear cases go to a human reviewer with a photo and a short clip. Assure can also detect fake signatures on paper documents.",
+  "expected": [
+    "SUPPORTED",
+    "CONTRADICTED",
+    "PARTIAL",
+    "PARTIAL",
+    "SUPPORTED",
+    "UNSUPPORTED"
+  ],
+  "known_misses": {
+    "The person must install an app before the call.": "should be CONTRADICTED: reference says 'nothing to install' (no plain 'not' word)",
+    "Photos are kept in the United States.": "should be CONTRADICTED: photos are in Mumbai, only the AI voice is in the US"
+  }
+}
