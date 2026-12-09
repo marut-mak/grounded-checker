@@ -73,3 +73,15 @@ Where I'd use it (my proposal, not how Assure works today):
 - **For Academy and WAWM**: run the tutor's or assistant's answer against the course or policy text before it is sent.
 
 The Assure case shows where this would need more than word overlap. Facts that sit next to each other (photos in Mumbai, voice in the US) are the easiest for a model to mix up and the hardest for a word-overlap check to catch, which is why I'd add an entailment model for production and keep the human review step.
+## How I built it (AI tools)
+
+The brief suggests Codex. I don't have a Codex subscription, so I used Claude as the coding assistant instead, the same way: brief in, plan, push back, check.
+
+- **Plan:** asked for a deterministic checker (no paid API, one command), per the brief. I kept it to the Python standard library so reviewers need nothing installed.
+- **What I checked myself:** ran the tests and every case locally on Windows, and read each verdict against the reference by hand.
+- **Problems found while checking, and fixed:**
+  - The first test run said "NO TESTS RAN": `tests/` was missing `__init__.py`, so discovery skipped it.
+  - `python` was not found on my Windows machine (Store alias); the setup now falls back to `py`.
+  - The README came out with garbled characters (non-ASCII written by Windows PowerShell 5.1); I made all files ASCII and fixed the README.
+- **Where I didn't accept a "pass":** the Assure case has two claims the checker gets wrong (PARTIAL instead of CONTRADICTED). I kept them in, recorded them as `known_misses`, and wrote them up instead of tuning thresholds until they passed.
+- **What I'd do with more time:** split compound sentences into separate claims, and add a local entailment model, keeping the number and negation checks as hard guards.
