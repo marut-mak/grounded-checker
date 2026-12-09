@@ -26,22 +26,22 @@ python -m grounded_checker --reference ref.txt --answer answer.txt
 
 All use the same returns policy as the reference.
 
-- `supported.json` â€“ answer restates the policy
-- `unsupported.json` â€“ answer invents a lifetime warranty
-- `partial.json` â€“ free return shipping (true) + prepaid courier pickup (invented)
-- `contradicts.json` â€“ 60 days instead of 30; says sale items can be returned
-- `off_topic.json` â€“ talks about headquarters
-- `missing_fact.json` â€“ correct, but leaves out "sale items are final sale"
+- `supported.json` - answer restates the policy
+- `unsupported.json` - answer invents a lifetime warranty
+- `partial.json` - free return shipping (true) + prepaid courier pickup (invented)
+- `contradicts.json` - 60 days instead of 30; says sale items can be returned
+- `off_topic.json` - talks about headquarters
+- `missing_fact.json` - correct, but leaves out "sale items are final sale"
 
 Each case holds its expected verdicts, and `tests/test_checker.py` checks them all.
 
 ## How it works
 
 1. Split reference and answer into sentences.
-2. Reduce each sentence to content words (lower-case, stopwords removed, crude suffix stemming, "thirty" â†’ "30").
+2. Reduce each sentence to content words (lower-case, stopwords removed, crude suffix stemming, "thirty" -> "30").
 3. For each claim, find the reference sentence with the highest share of the claim's content words.
-4. If that overlap is high enough to be the same topic, check numbers and negation â†’ CONTRADICTED on mismatch.
-5. Otherwise score â‰¥ 0.75 â†’ SUPPORTED, â‰¥ 0.40 â†’ PARTIAL, else UNSUPPORTED.
+4. If that overlap is high enough to be the same topic, check numbers and negation -> CONTRADICTED on mismatch.
+5. Otherwise score >= 0.75 -> SUPPORTED, >= 0.40 -> PARTIAL, else UNSUPPORTED.
 
 ## Where it gets it wrong
 
