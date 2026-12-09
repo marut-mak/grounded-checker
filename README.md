@@ -15,6 +15,8 @@ No dependencies, no API keys. Python 3.9+.
 
 ## Run
 
+On Windows, use `py` instead of `python` if `python` is not found.
+
 ```bash
 python -m grounded_checker --all          # run every example case
 python -m unittest -v                     # run the tests
